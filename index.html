@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b16">
+  <title>Wayfarer — A quiet corner of the cosmos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world" aria-label="A view of the planet Lumen Reach"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar glass">
+      <a class="brand" href="#" aria-label="Wayfarer home"><span class="brand-mark">✳</span><span>WAYFARER<small>FIELD JOURNAL · 04</small></span></a>
+      <div class="location"><span class="live-dot"></span><span id="location-name">LUMEN REACH</span><i>/</i><span id="location-region">THE QUIET BASIN</span></div>
+      <button class="icon-button" id="journal-btn" title="Journal (J)"><span>☰</span><b>JOURNAL</b><kbd>J</kbd></button>
+    </header>
+
+    <section class="mission-card glass">
+      <div class="eyebrow"><span class="eyebrow-line"></span> YOUR FIRST DAY <span class="step-count" id="step-count">01 / 03</span></div>
+      <h1 id="mission-title">A place to begin</h1>
+      <p id="mission-copy">Meet Iona at the landing site. There’s a whole world waiting, but no need to rush.</p>
+      <div class="mission-progress"><span id="mission-progress"></span></div>
+      <div class="mission-foot"><span id="mission-status">FIND THE SETTLEMENT</span><span>↗</span></div>
+    </section>
+
+    <section class="planet-card glass">
+      <div class="planet-card-head"><span>LOCAL SYSTEM</span><span class="signal"><i></i> LIVE</span></div>
+      <div class="system-view"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="sun"></div><div class="planet p1"></div><div class="planet p2"></div><div class="planet p3"></div></div>
+      <div class="planet-meta"><div><strong id="planet-name-card">Lumen Reach</strong><small>KEPLER-186 · SECTOR 7</small></div><button id="chart-btn" class="round-arrow" title="Open star chart">↗</button></div>
+    </section>
+
+    <div class="right-stack">
+      <div class="resource-card glass"><div class="resource-title">FIELD KIT <span>▧</span></div><div class="resources"><div><span class="resource-icon credit">¢</span><strong id="credits">240</strong><small>CREDITS</small></div><div><span class="resource-icon fiber">✳</span><strong id="fiber">6</strong><small>FIBER</small></div><div><span class="resource-icon crystal">◈</span><strong id="crystals">2</strong><small>CRYSTAL</small></div></div></div>
+      <div class="mini-map glass"><div class="map-top"><span>NEARBY</span><span id="map-coords">06 : 18</span></div><div class="map-canvas"><div class="map-rings"></div><div class="map-path"></div><i class="map-dot player-dot"></i><i class="map-dot npc-dot"></i><i class="map-dot home-dot"></i><span class="map-north">N</span></div><div class="map-bottom"><span><i class="legend-dot you"></i>YOU</span><span><i class="legend-dot site"></i>SETTLEMENT</span></div></div>
+    </div>
+
+    <div class="bottom-left"><div class="weather glass"><span class="weather-icon" id="weather-icon">☼</span><div><strong id="weather-label">SOFT SUN</strong><small id="weather-detail">18° · CLEAR SKIES</small></div><span class="weather-divider"></span><span class="wind">↗ <small>03 KM/H</small></span></div>
+      <div class="controls-hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>WANDER</span><span class="hint-sep">·</span><kbd class="key-wide">E</kbd><span>INTERACT</span></div>
+    </div>
+    <div class="bottom-right"><button class="build-button" id="build-btn"><span class="build-plus">＋</span><span>BUILD OUTPOST<small>MAKE YOURSELF AT HOME</small></span><kbd>B</kbd></button></div>
+    <div class="interaction-prompt" id="interaction-prompt"><kbd>E</kbd><span id="prompt-text">Talk to Iona</span></div>
+    <div class="toast" id="toast"></div>
+
+    <div class="modal-backdrop show" id="creator-modal">
+      <section class="creator-card glass">
+        <div class="creator-art"><div class="art-orbit orbit-1"></div><div class="art-orbit orbit-2"></div><div class="art-planet"></div><div class="art-person"><span class="helmet"></span><span class="torso"></span><span class="pack"></span></div><div class="art-caption"><span>KEPLER-186F</span><b>YOUR NEXT CHAPTER<br>STARTS SOMEWHERE QUIET.</b></div></div>
+        <div class="creator-form"><div class="eyebrow"><span class="eyebrow-line"></span> CHARACTER CREATION</div><h2>Who’s out there?</h2><p>Pick a name and a suit. The stars can wait.</p>
+          <label class="field-label" for="pilot-name">PILOT NAME</label><input id="pilot-name" maxlength="18" value="Nova" autocomplete="off">
+          <div class="field-label suit-label">EXPLORER SUIT</div><div class="swatches" role="group" aria-label="Choose suit color"><button class="swatch selected" data-color="#e6a87c" style="--swatch:#e6a87c" aria-label="Terracotta"></button><button class="swatch" data-color="#8db5c8" style="--swatch:#8db5c8" aria-label="Glacier"></button><button class="swatch" data-color="#b39ad7" style="--swatch:#b39ad7" aria-label="Lilac"></button><button class="swatch" data-color="#a9bd83" style="--swatch:#a9bd83" aria-label="Moss"></button></div>
+          <button class="primary-button" id="begin-btn">BEGIN YOUR JOURNEY <span>↗</span></button><div class="save-note"><span class="save-dot"></span> YOUR JOURNEY SAVES AUTOMATICALLY</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="dialog-modal"><section class="dialog-card glass"><button class="close-button" data-close>×</button><div class="dialog-avatar" id="dialog-avatar">✳</div><div class="eyebrow"><span class="eyebrow-line"></span><span id="dialog-kicker">SETTLEMENT · LUMEN REACH</span></div><h2 id="dialog-title">A soft landing.</h2><p id="dialog-copy">Iona has something to tell you.</p><div class="dialog-actions" id="dialog-actions"></div></section></div>
+
+    <div class="modal-backdrop" id="trade-modal"><section class="panel-card glass"><button class="close-button" data-close>×</button><div class="eyebrow"><span class="eyebrow-line"></span> SETTLEMENT EXCHANGE</div><h2>Trade with Iona</h2><p class="panel-subtitle">A fair exchange, no hurry. <span>YOUR CREDITS <b id="trade-credits">240</b> ¢</span></p><div class="trade-list" id="trade-list"></div><div class="panel-note">Prices shift a little with every new world you visit.</div></section></div>
+
+    <div class="modal-backdrop" id="build-modal"><section class="panel-card glass"><button class="close-button" data-close>×</button><div class="eyebrow"><span class="eyebrow-line"></span> MAKE A LITTLE HOME</div><h2>Build an outpost</h2><p class="panel-subtitle">Choose a module. Find a quiet patch of ground nearby.</p><div class="build-list">
+      <button class="build-option" data-build="hab"><span class="module-icon hab-icon">⌂</span><span><b>HABITAT POD</b><small>A warm place to rest and plan.</small></span><span class="cost">◈ 2 <i>✳ 4</i></span><span class="option-arrow">↗</span></button>
+      <button class="build-option" data-build="solar"><span class="module-icon solar-icon">☼</span><span><b>SOLAR ARRAY</b><small>Harvest the soft daylight.</small></span><span class="cost">◈ 1 <i>✳ 3</i></span><span class="option-arrow">↗</span></button>
+      <button class="build-option" data-build="beacon"><span class="module-icon beacon-icon">⌁</span><span><b>WAYFINDER BEACON</b><small>Mark a place worth returning to.</small></span><span class="cost">◈ 1 <i>✳ 2</i></span><span class="option-arrow">↗</span></button>
+    </div><div class="panel-note">Your outpost stays yours, wherever you wander.</div></section></div>
+
+    <div class="modal-backdrop" id="chart-modal"><section class="panel-card chart-panel glass"><button class="close-button" data-close>×</button><div class="eyebrow"><span class="eyebrow-line"></span> STAR CHART · SECTOR 7</div><h2>Somewhere new?</h2><p class="panel-subtitle">Your ship is ready when you are. Home will still be here.</p><div class="destination-list" id="destination-list"></div></section></div>
+
+    <div class="modal-backdrop" id="journal-modal"><section class="panel-card glass"><button class="close-button" data-close>×</button><div class="eyebrow"><span class="eyebrow-line"></span> FIELD JOURNAL</div><h2>A slower kind of adventure.</h2><p class="journal-intro">There’s no finish line here. Just a small universe, and the time to look around.</p><div class="journal-stats"><div><b id="journal-planets">01</b><small>WORLDS VISITED</small></div><div><b id="journal-outposts">00</b><small>PLACES YOU MADE</small></div><div><b id="journal-discoveries">00</b><small>DISCOVERIES</small></div></div><div class="journal-log" id="journal-log"></div><div class="panel-note">WASD to wander · E to interact · B to build · J to close</div></section></div>
+
+    <div class="modal-backdrop" id="discovery-modal"><section class="discovery-card glass"><button class="close-button" data-close>×</button><div class="discovery-art">✧</div><div class="eyebrow"><span class="eyebrow-line"></span> FIELD NOTE · NEW DISCOVERY</div><h2 id="discovery-title">A quiet surprise</h2><p id="discovery-copy">The universe has a way of leaving little gifts.</p><button class="primary-button" data-close>ADD TO JOURNAL <span>↗</span></button></section></div>
+
+    <div class="mobile-controls"><button id="mobile-interact">E<br><small>ACT</small></button><button id="mobile-build">＋<br><small>BUILD</small></button><div class="dpad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
