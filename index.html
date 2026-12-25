@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ORBITAL//CUTAWAY</title>
+<style>
+:root{--ink:#17212a;--cream:#e7dfbe;--orange:#d96c38;--cyan:#71c5b8;--red:#b64b45;--gold:#d7a94f}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10181d;color:var(--cream);font-family:"Courier New",monospace;image-rendering:pixelated}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;box-shadow:inset 0 0 70px #06090b55;background:repeating-linear-gradient(0deg,#fff0 0 3px,#00000012 3px 4px)}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:linear-gradient(135deg,#172630,#0d151a)}
+#topbar{height:78px;border-bottom:4px solid #080c0f;background:#25343b;display:flex;align-items:center;padding:8px 18px;gap:22px}
+.brand{width:190px}.brand small{display:block;color:#91aaa6;font-size:10px;letter-spacing:3px}.brand b{display:block;font-size:19px;color:#f2edcf;letter-spacing:1px}
+.meters{display:flex;gap:12px;flex:1}.meter{width:160px}.meter-head{display:flex;justify-content:space-between;font-size11px;margin-bottom:5px}.track{height:12px;border:2px solid #0b1114;background:#10181c}.fill{height:100%;transition:width .25s}.oxygen{background:var(--cyan)}.power{background:var(--gold)}.hull{background:var(--orange)}
+.status{margin-left:auto;text-align:right}.status span{display:block;font-size:10px;color:#91aaa6}.status b{color:var(--cyan);font-size13px}
+#main{height:calc(100vh - 78px);display:grid;grid-template-columns:1fr 280px;gap:0}
+#viewport{position:relative;overflow:hidden;background:#121e24}
+#viewport canvas{width:100%;height:100%;image-rendering:pixelated}
+#side{border-left:4px solid #080c0f;background:#243239;padding:14px 16px;overflow:hidden}
+.panel-title{font-size11px;color:#91aaa6;letter-spacing:2px;border-bottom:2px solid #536468;padding-bottom:8px;margin-bottom:12px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.stat{background:#172229;border:2px solid #46575b;padding8px}.stat label{display:block;font-size8px;color:#91aaa6}.stat b{font-size14px;color:#e7dfbe}
+#mission{background:#172229;border-left:3px solid var(--gold);padding10px;margin-bottom14px}.mission-title{color:var(--gold);font-size10px}.mission-text{font-size10px;line-height1.5;color:#c9c5a9;margin-top6px}
+#log{height:210px;overflow:hidden;font-size9px;line-height1.7;color:#92a9a5}.log-entry{border-bottom:1px solid #35464a;padding:4px 0}.log-entry em{color:var(--gold);font-style:normal}
+#controls{position:absolute;bottom:16px;left:16px;display:flex;gap:8px}.key{width:38px;height:38px;border:2px solid #687b7d;background:#26383f88;display:grid;place-items:center;color:#dce3c8;font-size12px;box-shadow:inset 0 -4px #111a1d}.key.active{background:#d96c38;color:white}
+#toast{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#172229;border:2px solid var(--gold);padding10px 16px;font-size11px;opacity:0;transition:.25s;pointer-events:none}.toastshow{opacity:1!important}
+#touch{display:none;position:absolute;z-index:5;bottom:18px;inset-inline:14px;justify-content:space-between}.dpad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px}.touchbtn{border:2px solid #718184;background:#26383fcc;color:#e9e4c4;font-size17px}.touchbtn.up{grid-column:2}.touchbtn.left{grid-row:2;grid-column:1}.touchbtn.right{grid-row:2;grid-column:3}.touchbtn.down{grid-row:2;grid-column:2}.action{width:58px;height:58px;border-radius:50%;align-self:flex-end}
+@media(max-width:800px){.brand{width:auto}.brand small{display:none}.brand b{font-size14px}.meters{gap6px}.meter{width:90px}.status{display:none}#main{grid-template-columns:1fr 205px}#side{padding10px}#topbar{height:64px;padding:6px 10px}.brand{display:none}.meter{width:70px}.statgrid{grid-template-columns:1fr}.stat:nth-child(n+3){display:none}#log{height:180px}#touch{display:flex}#controls{display:none}}
+@media(max-width:560px){#main{grid-template-columns:1fr}#side{display:none}.meter{width:32%}}
+</style>
+</head>
+<body><div id="game"><header id="topbar"><div class="brand"><small>ARK//07</small><b>KEPLER-186F</b></div><div class="meters"><div class="meter"><div class="meter-head"><span>O₂</span><b id="o2v">86%</b></div><div class="track"><div id="o2" class="fill oxygen" style="width:86%"></div></div></div><div class="meter"><div class="meter-head"><span>PWR</span><b id="powv">72%</b></div><div class="track"><div id="pow" class="fill power" style="width:72%"></div></div></div><div class="meter"><div class="meter-head"><span>HULL</span><b id="hullv">94%</b></div><div class="track"><div id="hull" class="fill hull" style="width:94%"></div></div></div></div><div class="status"><span>MISSION TIME</span><b id="time">03:42:18</b></div></header><main id="main"><section id="viewport"><canvas id="canvas"></canvas><div id="toast">System Ready</div><div id="controls"><div id="keyW" class="key">W</div><div id="keyA" class="key">A</div><div id="keyS" class="key">S</div><div id="keyD" class="key">D</div></div><div id="touch"><div class="dpad"><button class="touchbtn up" data-key="w">▲</button><button class="touchbtn left" data-key="a">◀</button><button class="touchbtn down" data-key="s">▼</button><button class="touchbtn right" data-key="d">▶</button></div><button class="touchbtn action" data-action="e">E</button></div></section><aside id="side"><div class="panel-title">SHIP STATUS</div><div class="statgrid"><div class="stat"><label>SECTOR</label><b id="sector">C-14</b></div><div class="stat"><label>DEPTH</label><b id="depth">-214m</b></div><div class="stat"><label>CREW</label><b>03</b></div><div class="stat"><label>DRONES</label><b id="drones">02</b></div></div><div id="mission"><div class="mission-title">PRIMARY OBJECTIVE</div><div class="mission-text" id="objective">Recover the survey probe<br>at the outer ridge.</div></div><div class="panel-title">SYSTEM LOG</div><div id="log"><div class="log-entry">03:41:02 <em>probe link established</em></div><div class="log-entry">03:41:19 terrain scan complete</div><div class="log-entry">03:41:44 oxygen reserves nominal</div><div class="log-entry">03:42:01 <em>anomaly detected</em></div></div></aside></main></div>
+<script>
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+let W,H,pixels=3,keys={},px=0,py=0,started=performance.now(),oxygen=86,power=72,hull=94,probe=false,crystals=0,toastTimer;
+const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),c:Math.random()<.15?'#d9c98f':'#6f8788'}));
+function resize(){const r=canvas.getBoundingClientRect();canvas.width=Math.floor(r.width/pixels);canvas.height=Math.floor(r.height/pixels);W=canvas.width;H=canvas.height;px=px||W*.42;py=py||H*.58}addEventListener('resize',resize);resize();
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function line(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('toastshow');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('toastshow'),1800)}
+function log(t){const l=document.getElementById('log'),e=document.createElement('div');e.className='log-entry';e.innerHTML=t;l.prepend(e)}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointerleave',()=>keys[k]=false)});document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.prevented?.();interact()}));
+function interact(){const probeX=W*.13,probeY=H*.47;if(Math.hypot(px-probeX,py-probeY)<25&&!probe){probe=true;toast('SURVEY PROBE RECOVERED');log('<em>probe recovered</em> — data secured');document.getElementById('objective').innerHTML='Deposit probe data<br>at the airlock console.';document.getElementById('drones').textContent='03'}else if(probe&&Math.hypot(px-W*.43,py-H*.45)<28){probe=false;toast('MISSION DATA UPLOADED');log('<em>objective complete</em>');document.getElementById('objective').innerHTML='Explore the outer ridge<br>and find new anomalies.'}}
+function draw(){ctx.clearRect(0,0,W,H);rect(0,0,W,H,'#152127');
+// starscape
+stars.forEach(s=>{const sy=(s.y*H+0)%H;rect(s.x*W,sy,1,1,s.c)});
+// distant planet
+rect(W*.62,H*.12,W*.24,W*.24,'#10252a');ctx.beginPath();ctx.arc(W*.74,H*.24,W*.14,0,Math.PI*2);ctx.fillStyle='#2a4848';ctx.fill();ctx.beginPath();ctx.arc(W*.74,H*.24,W*.12,Math.PI*.1,Math.PI*1.7);ctx.fillStyle='#b56848';ctx.fill();ctx.beginPath();ctx.arc(W*.74,H*.24,W*.11,0,Math.PI*2);ctx.fillStyle='#2a4848';ctx.fill();rect(W*.69,H*.22,W*.13,2,'#6e7e64');rect(W*.72,H*.19,18,2,'#9a9a70');
+// moon
+ctx.beginPath();ctx.arc(W*.88,H*.15,7,0,Math.PI*2);ctx.fillStyle='#c7b978';ctx.fill();rect(W*.875,H*.145,3,2,'#6f6e55');
+// terrain outside
+ctx.beginPath();ctx.moveTo(0,H*.68);ctx.lineTo(W*.1,H*.64);ctx.lineTo(W*.22,H*.69);ctx.lineTo(W*.36,H*.61);ctx.lineTo(W*.52,H*.67);ctx.lineTo(W*.68,H*.58);ctx.lineTo(W*.82,H*.64);ctx.lineTo(W,H*.55);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle='#4d5947';ctx.fill();rect(0,H*.72,W,H*.28,'#38483f');
+// ridges
+for(let i=0;i<18;i++)rect(i*W/17,H*.69+(i%4)*2,W/20,18,'#596452');
+// ship cutaway frame
+const sx=W*.28,sy=H*.28,sw=W*.56,sh=H*.52;rect(sx-6,sy-6,sw+12,sh+12,'#090e11');rect(sx,sy,sw,sh,'#5f6d68');rect(sx+8,sy+8,sw-16,sh-16,'#26383d');
+// ribs
+for(let i=0;i<7;i++){rect(sx+14+i*(sw-28)/6,sy+8,3,sh-16,'#8d9a8f');rect(sx+11+i*(sw-28)/6,sy+8,7,5,'#aeb29d')}
+// floor
+rect(sx+8,sy+sh*.68,sw-16,sh*.24,'#6d796d');rect(sx+8,sy+sh*.68,sw-16,4,'#b1ad88');
+// rooms / walls
+rect(sx+sw*.18,sy+8,4,sh*.60,'#9ca48d');rect(sx+sw*.48,sy+8,4,sh*.60,'#9ca48d');rect(sx+sw*.72,sy+8,4,sh*.60,'#9ca48d');
+// left airlock and plants
+rect(sx+12,sy+sh*.48,sw*.13,sh*.16,'#1d2b30');rect(sx+16,sy+sh*.50,sw*.09,sh*.12,'#5a7773');rect(sx+20,sy+sh*.42,6,sh*.09,'#6f7e58');rect(sx+21,sy+sh*.45,3,6,'#9eaa73');
+// habitat bed / locker
+rect(sx+sw*.27,sy+sh*.27,sw*.12,sh*.18,'#8a9a8d');rect(sx+sw*.29,sy+sh*.30,sw*.08,4,'#c1be9a');rect(sx+sw*.27,sy+sh*.35,sw*.12,3,'#53635e');rect(sx+sw*.31,sy+sh*.43,5,sh*.14,'#b0b394');
+// work console
+rect(sx+sw*.52,sy+sh*.34,sw*.14,sh*.13,'#3d5354');rect(sx+sw*.54,sy+sh*.36,sw*.10,sh*.07,'#b67a4d');ctx.fillStyle='#9dd0b3';ctx.fillRect(sx+sw*.55,sy+sh*.37,sw*.03,2);rect(sx+sw*.57,sy+sh*.39,sw*.05,2,'#d4a956');
+// right greenhouse
+rect(sx+sw*.77,sy+sh*.42,sw*.13,sh*.20,'#4e6a55');rect(sx+sw*.78,sy+sh*.44,sw*.11,sh*.16,'#6e8a64');for(let i=0;i<5;i++){rect(sx+sw*(.79+i*.018),sy+sh*.48,3,sh*.10,'#a9b66e')}
+// ceiling cables
+line(sx+8,sy+12,sx+sw-8,sy+12,'#b8b58c');line(sx+sw*.35,sy+12,sx+sw*.35,sy+sh*.26,'#71817a');
+// probe
+if(!probe){const q=sx+12,qq=sy+sh*.31;rect(q,qq,17,10,'#b48b50');rect(q+3,qq+3,4,4,'#d9bc75');rect(q+11,qq+3,3,7,'#667973')}
+// asteroid/crystal
+rect(W*.80,H*.58,12,7,'#8e6b56');rect(W*.81,H*.55,5,5,'#bfb9a0');
+// player
+rect(px-3,py-7,7,12,'#d8d4b2');rect(px-4,py-8,9,3,'#e8d99d');rect(px-2,py+5,3,5,'#6c7a73');rect(px+3,py+5,3,5,'#6c7a73');rect(px-1,py-5,2,2,'#152127');
+// interact prompt
+if(!probe&&Math.hypot(px-(sx+12),py-(sy+sh*.31))<25){rect(px-11,py-21,22,10,'#d7a94f');ctx.fillStyle='#17212a';ctx.font='9px monospace';ctx.fillText('E',px-3,py-13)}
+// HUD corners
+ctx.strokeStyle='#71847e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(10,20);ctx.lineTo(10,10);ctx.lineTo(20,10);ctx.moveTo(W-10,20);ctx.lineTo(W-10,10);ctx.lineTo(W-20,10);ctx.moveTo(10,H-20);ctx.lineTo(10,H-10);ctx.lineTo(20,H-10);ctx.moveTo(W-10,H-20);ctx.lineTo(W-10,H-10);ctx.lineTo(W-20,H-10);ctx.stroke();
+requestAnimationFrame(update)}
+function update(t){const s=Math.min(.9,(t-(update.lt||t))/16.67);update.lt=t;let dx=0,dy=0;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(dx&&dy){dx*=.707;dy*=.707}px+=dx*s*(W/160);py+=dy*s*(H/150);px=Math.max(W*.28,Math.min(W*.84,px));py=Math.max(H*.28,Math.min(H*.80,py));oxygen=Math.max(0,86-(t-started)/90000);power=Math.max(0,72-(t-started)/180000);document.getElementById('o2').style.width=oxygen+'%';document.getElementById('o2v').textContent=Math.round(oxygen)+'%';document.getElementById('pow').style.width=power+'%';document.getElementById('powv').textContent=Math.round(power)+'%';['W','A','S','D'].forEach(k=>document.getElementById('key'+k)?.classList.toggle('active',!!keys[k.toLower]));draw()}
+requestAnimationFrame(update);
+setTimeout(()=>toast('OUTER RIDGE EXPLORATION ACTIVE'),700);
+</script></body></html>
