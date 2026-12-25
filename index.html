@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1320" />
+  <meta name="description" content="Ashen Crown — a 3D open-world medieval action adventure. Explore the Vale of Aldermere, hunt bandits, and reclaim the stolen crown." />
+  <title>Ashen Crown — An Open-World Medieval Adventure</title>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Ashen Crown game view"></canvas>
+    <div class="screen-fx" id="vignette"></div>
+    <div class="screen-fx" id="hurt-fx"></div>
+    <div class="screen-fx" id="heal-fx"></div>
+
+    <!-- ══════════════ HUD ══════════════ -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="vitals">
+          <div class="crest" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M10 44 L7 22 L21 33 L32 12 L43 33 L57 22 L54 44 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M12 50 H52" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="20" r="3.2" fill="currentColor"/><circle cx="32" cy="10" r="3.6" fill="currentColor"/><circle cx="57" cy="20" r="3.2" fill="currentColor"/></svg>
+          </div>
+          <div class="vitals-body">
+            <div class="vitals-name"><span id="player-title">Ser Alden</span><em>Knight of the Vale</em></div>
+            <div class="bar hp"><div class="bar-fill" id="hp-fill"></div><span class="bar-label" id="hp-text">100 / 100</span></div>
+            <div class="bar stamina"><div class="bar-fill" id="stamina-fill"></div><span class="bar-label sm">Stamina</span></div>
+          </div>
+        </div>
+        <div class="resources">
+          <div class="resource gold" title="Gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="gold-text">0</span></div>
+          <div class="resource potions" title="Healing potions — press H"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4.6 7.4A3.2 3.2 0 0 0 8.1 20h7.8a3.2 3.2 0 0 0 2.7-4.6L14 8V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 15h7.6" stroke="currentColor" stroke-width="1.8"/></svg><span id="potion-text">3</span></div>
+          <div class="resource kills" title="Foes defeated"><svg viewBox="0 0 24 24"><path d="M5 19l9-9M14 5l5 5M12 7l5 5M4 17l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14.5 4.5l5 5-2 2-5-5z" fill="currentColor"/></svg><span id="kills-text">0</span></div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="compass-wrap"><canvas id="compass" width="520" height="58"></canvas></div>
+        <div id="boss-bar" class="boss-bar hidden">
+          <div class="boss-name"><span id="boss-name">The Usurper</span><em id="boss-sub">Lord Malachar, the Ashen Knight</em></div>
+          <div class="bar boss"><div class="bar-fill" id="boss-fill"></div></div>
+        </div>
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="minimap-shell">
+          <canvas id="minimap" width="360" height="360"></canvas>
+          <div class="minimap-north">N</div>
+          <div class="minimap-ring"></div>
+        </div>
+        <div class="hud-buttons">
+          <button class="icon-btn" id="btn-journal" title="Journal &amp; Map (Tab)" aria-label="Journal and map"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7.5h8M8 11h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" id="btn-mute" title="Toggle sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" id="btn-pause" title="Menu (Esc)" aria-label="Pause menu"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="quest-tracker" id="quest-tracker">
+          <div class="qt-kicker">Quest</div>
+          <div class="qt-title" id="qt-title">The Ashen Crown</div>
+          <div class="qt-objective" id="qt-objective">Speak with Elder Aldric</div>
+          <div class="qt-distance" id="qt-distance"></div>
+        </div>
+      </div>
+
+      <div id="area-banner" class="area-banner"><div class="ab-kicker"></div><div class="ab-title"></div><div class="ab-rule"></div></div>
+      <div id="interact-prompt" class="interact-prompt hidden"><span class="keycap">E</span><span id="interact-text">Speak</span></div>
+      <div id="enemy-layer" class="enemy-layer"></div>
+      <div id="float-layer" class="float-layer"></div>
+      <div id="lock-hint" class="lock-hint hidden">Click the world to capture the mouse · <b>Esc</b> releases it</div>
+
+      <!-- Touch controls -->
+      <div id="mobile-controls" aria-hidden="true">
+        <div class="joystick-zone" id="joystick-zone"><div class="joystick-base"><div class="joystick-knob" id="joystick-knob"></div></div></div>
+        <div class="touch-buttons">
+          <button class="tbtn interact hidden" id="tb-interact" aria-label="Interact"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3-2 6-5.5 6H11c-2 0-3.2-.8-4.2-2.4L4 13.5a1.6 1.6 0 0 1 2.6-1.8L9 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tbtn jump" id="tb-jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tbtn potion" id="tb-potion" aria-label="Heal"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4.6 7.4A3.2 3.2 0 0 0 8.1 20h7.8a3.2 3.2 0 0 0 2.7-4.6L14 8V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 15h7.6" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          <button class="tbtn dodge" id="tb-dodge" aria-label="Dodge roll"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.6M19 12a7 7 0 0 1-12 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 3v4.6h-4.6M7 21v-4.6h4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tbtn attack" id="tb-attack" aria-label="Attack"><svg viewBox="0 0 24 24"><path d="M19.5 4.5L9 15M6 13l5 5M4 20l3.6-1.4L5.4 16.4z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 6.5l7 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ Dialogue ══════════════ -->
+    <div id="dialogue" class="dialogue hidden" role="dialog" aria-modal="true">
+      <div class="dialogue-inner">
+        <div class="dlg-crest" id="dlg-crest">A</div>
+        <div class="dlg-main">
+          <div class="dlg-name" id="dlg-name">Elder Aldric</div>
+          <div class="dlg-text" id="dlg-text"></div>
+          <div class="dlg-options" id="dlg-options"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ Title screen ══════════════ -->
+    <div id="title-screen" class="overlay title">
+      <div class="title-shade"></div>
+      <div class="title-content">
+        <div class="title-kicker"><span class="k-rule"></span>A Tale of the Vale<span class="k-rule"></span></div>
+        <h1 class="title-logo"><span class="logo-top">ASHEN</span><span class="logo-crown"><svg viewBox="0 0 84 40"><path d="M8 32 L4 9 L24 22 L42 4 L60 22 L80 9 L76 32 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M12 37 H72" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/></svg></span><span class="logo-bottom">CROWN</span></h1>
+        <p class="title-tagline">The King is dead. The crown is stolen.<br/><em>One knight remains.</em></p>
+        <div class="title-menu">
+          <button class="btn primary" id="btn-continue"><span class="btn-ico">⚔</span> Continue Journey<small id="continue-sub"></small></button>
+          <button class="btn" id="btn-start"><span class="btn-ico">✦</span> Begin New Journey</button>
+          <button class="btn ghost" id="btn-help"><span class="btn-ico">?</span> How to Play</button>
+        </div>
+        <div class="title-blurb">
+          <div><b>The Vale of Aldermere</b><span>Ride through villages, forests, ruins and a lake in a handcrafted open world.</span></div>
+          <div><b>Steel &amp; Resolve</b><span>Fight bandits, dire wolves and the Usurper in real-time sword combat.</span></div>
+          <div><b>A Stolen Crown</b><span>Follow the main saga and side quests, then claim your birthright.</span></div>
+        </div>
+        <div class="title-foot">
+          <span><b>WASD</b> Move</span><span><b>Shift</b> Sprint</span><span><b>LMB</b> Attack</span><span><b>RMB</b> Block</span><span><b>E</b> Interact</span><span><b>Tab</b> Journal</span>
+        </div>
+      </div>
+      <div class="title-scene-tag"><span class="pulse-dot"></span><span id="title-time">Aldermere Village · Golden Hour</span></div>
+    </div>
+
+    <!-- ══════════════ Pause ══════════════ -->
+    <div id="pause-screen" class="overlay menu hidden">
+      <div class="panel pause-panel">
+        <div class="panel-head"><div class="panel-kicker">Respite</div><h2>Paused</h2><p class="panel-sub" id="pause-sub">Aldermere Village · 15:30</p></div>
+        <div class="pause-grid">
+          <div class="pause-left">
+            <button class="btn primary" id="btn-resume"><span class="btn-ico">▶</span> Resume Journey</button>
+            <button class="btn" id="btn-save"><span class="btn-ico">✦</span> Save Game</button>
+            <button class="btn" id="btn-pause-journal"><span class="btn-ico">▤</span> Journal &amp; World Map</button>
+            <button class="btn" id="btn-pause-help"><span class="btn-ico">?</span> How to Play</button>
+            <button class="btn" id="btn-pause-title"><span class="btn-ico">⌂</span> Save &amp; Return to Title</button>
+          </div>
+          <div class="pause-right">
+            <h3>Settings</h3>
+            <label class="slider-row"><span>Music</span><input type="range" id="music-volume" min="0" max="100" value="55" /><output id="music-volume-out">55%</output></label>
+            <label class="slider-row"><span>Effects</span><input type="range" id="sfx-volume" min="0" max="100" value="70" /><output id="sfx-volume-out">70%</output></label>
+            <div class="setting-row"><span>Sound</span><button class="btn small" id="btn-sound-toggle">On</button></div>
+            <div class="setting-row"><span>Shadows</span><button class="btn small" id="btn-shadow-toggle">High</button></div>
+            <div class="save-note" id="save-note">Progress is saved automatically at milestones. You can also save here at any time.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ Journal & Map ══════════════ -->
+    <div id="journal-screen" class="overlay menu hidden">
+      <div class="panel journal-panel">
+        <div class="panel-head row"><div><div class="panel-kicker">Chronicle</div><h2>Journal &amp; World Map</h2></div><button class="icon-btn close" id="btn-journal-close" aria-label="Close journal">✕</button></div>
+        <div class="journal-grid">
+          <div class="map-side">
+            <div class="fullmap-shell"><canvas id="fullmap" width="760" height="760"></canvas><div class="fullmap-north">N</div></div>
+            <div class="map-legend"><span><i class="dot you"></i>You</span><span><i class="dot quest"></i>Objective</span><span><i class="dot npc"></i>People</span><span><i class="dot foe"></i>Danger</span><span><i class="dot chest"></i>Chest</span></div>
+          </div>
+          <div class="journal-side">
+            <div class="journal-section"><h3>Quests</h3><div id="quest-list"></div></div>
+            <div class="journal-section"><h3>Character</h3><div id="char-stats" class="char-stats"></div></div>
+            <div class="journal-section"><h3>The Vale</h3><div class="journal-lore" id="journal-lore"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ How to play ══════════════ -->
+    <div id="help-screen" class="overlay menu hidden">
+      <div class="panel help-panel">
+        <div class="panel-head row"><div><div class="panel-kicker">Field Manual</div><h2>How to Play</h2></div><button class="icon-btn close" id="btn-help-close" aria-label="Close help">✕</button></div>
+        <div class="help-grid">
+          <div><h3>On Foot</h3>
+            <div class="keyrow"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><em>Move relative to the camera</em></div>
+            <div class="keyrow"><span><kbd>Shift</kbd></span><em>Sprint — drains stamina</em></div>
+            <div class="keyrow"><span><kbd>Space</kbd></span><em>Jump</em></div>
+            <div class="keyrow"><span><kbd>F</kbd></span><em>Dodge roll — briefly invulnerable</em></div>
+            <div class="keyrow"><span><kbd>Mouse</kbd></span><em>Look around · Wheel zooms camera</em></div>
+          </div>
+          <div><h3>In Battle</h3>
+            <div class="keyrow"><span><kbd>Left Click</kbd></span><em>Slash — chain three blows for a heavy finisher</em></div>
+            <div class="keyrow"><span><kbd>Right Click</kbd></span><em>Raise your shield while held</em></div>
+            <div class="keyrow"><span><kbd>H</kbd></span><em>Drink a healing potion</em></div>
+            <div class="keyrow"><span><kbd>E</kbd></span><em>Talk, open chests, claim the crown</em></div>
+            <div class="keyrow"><span><kbd>Esc</kbd></span><em>Pause menu (releases the mouse)</em></div>
+          </div>
+          <div><h3>The Journey</h3>
+            <ul class="help-list">
+              <li>Follow the gold marker on your compass and minimap.</li>
+              <li>Speak with villagers — gold <b>!</b> marks quests, blue marks stories.</li>
+              <li>Elder Aldric in Aldermere knows how the crown was stolen.</li>
+              <li>Bandits camp in the eastern wood; wolves prowl the western meadow.</li>
+              <li>Moonpetal herbs grow around the Old Stones and lake shore.</li>
+              <li>Treasure chests hide gold and potions across the vale.</li>
+            </ul>
+          </div>
+          <div><h3>On Touch Screens</h3>
+            <ul class="help-list">
+              <li>Drag the left stick to move; push it far to run.</li>
+              <li>Drag anywhere on the world to turn the camera.</li>
+              <li>Tap the sword to attack, the shield-boot to dodge, the flask to heal.</li>
+              <li>An <b>E</b> button appears when you can interact with something.</li>
+              <li>Use the book, speaker and pause buttons beside the minimap.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ Death ══════════════ -->
+    <div id="death-screen" class="overlay death hidden">
+      <div class="death-inner">
+        <div class="death-kicker">The Vale Mourns</div>
+        <h2>You Have Fallen</h2>
+        <p id="death-text">Darkness takes you... but the tale is not yet over.</p>
+        <button class="btn primary" id="btn-respawn"><span class="btn-ico">✦</span> Rise Again at Aldermere</button>
+        <small>You will lose a little gold, but keep your quest and gear.</small>
+      </div>
+    </div>
+
+    <!-- ══════════════ Victory ══════════════ -->
+    <div id="victory-screen" class="overlay victory hidden">
+      <div class="victory-inner">
+        <div class="victory-kicker">The Saga Is Complete</div>
+        <h2>The Crown Reclaimed</h2>
+        <div class="victory-crown"><svg viewBox="0 0 84 52"><path d="M12 40 L7 14 L27 28 L42 8 L57 28 L77 14 L72 40 Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><path d="M15 46 H69" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="7" cy="12" r="3.5" fill="currentColor"/><circle cx="42" cy="6" r="4" fill="currentColor"/><circle cx="77" cy="12" r="3.5" fill="currentColor"/></svg></div>
+        <p class="victory-text">The Ashen Crown rests once more upon a worthy brow. Across the Vale of Aldermere, bells ring out from the chapel towers and the long night lifts.</p>
+        <div class="victory-stats" id="victory-stats"></div>
+        <div class="victory-actions">
+          <button class="btn primary" id="btn-victory-continue"><span class="btn-ico">✦</span> Continue Exploring</button>
+          <button class="btn" id="btn-victory-title">Return to Title</button>
+        </div>
+        <small>The realm remains open — hunt the remaining bandits, find every chest, and finish what remains undone.</small>
+      </div>
+    </div>
+
+    <!-- ══════════════ Chapter card / fade ══════════════ -->
+    <div id="fade" class="fade"></div>
+    <div id="chapter-card" class="chapter-card hidden">
+      <div class="cc-kicker">Chapter I</div>
+      <div class="cc-title">The Vale of Aldermere</div>
+      <div class="cc-sub">Where every road begins with a stolen crown...</div>
+    </div>
+
+    <div id="boot" class="boot"><div class="boot-crown"><svg viewBox="0 0 84 52"><path d="M12 40 L7 14 L27 28 L42 8 L57 28 L77 14 L72 40 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="boot-text">Forging the realm...</div></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
