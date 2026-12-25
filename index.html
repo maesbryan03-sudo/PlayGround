@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#080e17" />
+<title>HELIOS // Far Frontier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="game" class="game-shell">
+  <canvas id="scene" aria-label="3D planetary exploration scene"></canvas>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Helios home"><span class="brand-mark">✳</span><span>HELIOS<span class="brand-sub">FAR FRONTIER</span></span></a>
+    <div class="location"><span class="live-dot"></span><span id="locationName">KHEPRI / DUSTWARDEN</span><span class="location-sep">—</span><span id="biomeName">AMBER STEPPE</span></div>
+    <div class="top-right"><span class="clock"><span class="tiny-icon">◷</span> 14:32 LOCAL</span><button class="icon-button" id="soundBtn" title="Toggle ambience">♫</button><button class="icon-button" id="helpBtn" title="Controls">?</button></div>
+  </header>
+  <section class="hud-left">
+    <div class="profile-chip"><div class="avatar" id="avatarInitial">R</div><div><strong id="pilotNameHud">ROVER</strong><small>PATHFINDER · LVL 01</small></div><button id="profileBtn" class="edit-small" aria-label="Edit character">✎</button></div>
+    <div class="resource-row"><span class="resource-icon credits">◈</span><strong id="credits">1,250</strong><small>CR</small><span class="resource-divider"></span><span class="resource-icon oxygen">◉</span><strong>87</strong><small>% O₂</small></div>
+    <div class="mission-card"><div class="eyebrow"><span class="eyebrow-line"></span> ACTIVE EXPEDITION</div><h2 id="missionTitle">A PLACE TO BEGIN</h2><p id="missionText">Meet Sera at the frontier outpost. A new horizon is waiting.</p><div class="mission-progress"><span></span></div><small class="mission-foot"><span id="objectiveCount">0 / 1</span><span>FIELD LOG <b>↗</b></span></small></div>
+  </section>
+  <section class="hud-right"><div class="planet-card"><div class="planet-orbit"><div class="planet-disc" id="planetDisc"></div><span class="orbit-dot"></span></div><div><small>YOU ARE EXPLORING</small><strong id="planetCardName">KHEPRI</strong><span id="planetCardMeta">ROCKY WORLD · 0.82 G</span></div><button class="chevron" id="openSystem">⌄</button></div><div class="weather"><span class="weather-icon">☀</span><span><b>QUIET SKIES</b><small>WIND 08 KM/H</small></span><span class="weather-temp">−18°</span></div></section>
+  <div class="center-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="interaction-toast" id="toast"><kbd>E</kbd><span id="toastText">Talk to Sera</span><span class="toast-arrow">↗</span></div>
+  <div class="bottom-left"><div class="compass"><span>N</span><div class="compass-dial"><i></i></div><span class="compass-degree">NE 042°</span></div><div class="walk-state"><span class="walk-dot"></span><span id="modeLabel">ON FOOT</span><span class="state-divider">/</span><span id="viewLabel">THIRD PERSON</span></div></div>
+  <nav class="bottom-nav" aria-label="Game actions"><button class="nav-action" id="mapBtn"><span>⌖</span><small>STAR MAP</small><kbd>M</kbd></button><button class="nav-action" id="buildBtn"><span>⌂</span><small>BUILD</small><kbd>B</kbd></button><button class="nav-action" id="shipBtn"><span>✧</span><small>MY SHIP</small><kbd>V</kbd></button><button class="nav-action" id="journalBtn"><span>▤</span><small>JOURNAL</small><kbd>J</kbd></button></nav>
+  <div class="bottom-right"><div class="scanner"><span>◉</span><span class="scan-line"></span></div><span>SCANNING<br><b>LOCAL SECTOR</b></span><button id="viewToggle" class="view-toggle"><span>◉</span> VIEW <b id="viewModeButton">EXTERIOR</b></button></div>
+  <div class="interaction-log" id="log"><span class="log-icon">✦</span><span id="logText">Welcome to Khepri, Pathfinder.</span></div>
+  <div class="touch-controls" id="touchControls"><div class="touch-stick" id="touchStick"><i></i><span>MOVE</span></div><button id="touchInteract"><kbd>E</kbd><span>INTERACT</span></button></div>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <section class="modal character-modal" id="characterModal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+    <button class="modal-close" data-close>×</button><div class="modal-eyebrow"><span></span> YOUR JOURNEY STARTS HERE</div><h1 id="createTitle">Who will you<br><em>become?</em></h1><p class="modal-intro">The frontier is vast. Make your mark among the stars.</p>
+    <label class="field-label" for="pilotName">PILOT CALLSIGN</label><input id="pilotName" maxlength="14" value="ROVER" autocomplete="off" />
+    <div class="field-label">CHOOSE YOUR ORIGIN</div><div class="origin-options"><button class="origin-option selected" data-origin="Pathfinder"><span class="origin-symbol">⌖</span><span><b>PATHFINDER</b><small>Curious. Resourceful.</small></span><i>✓</i></button><button class="origin-option" data-origin="Wayfarer"><span class="origin-symbol">✧</span><span><b>WAYFARER</b><small>Independent. Bold.</small></span><i></i></button><button class="origin-option" data-origin="Outrider"><span class="origin-symbol">◈</span><span><b>OUTRIDER</b><small>Fearless. Unbound.</small></span><i></i></button></div>
+    <button class="primary-button" id="beginBtn">BEGIN EXPEDITION <span>→</span></button><small class="modal-note">A NEW LIFE ON THE EDGE OF THE KNOWN</small>
+  </section>
+  <section class="modal panel-modal" id="panelModal" role="dialog" aria-modal="true"><button class="modal-close" data-close>×</button><div id="panelContent"></div></section>
+  <div class="help-strip" id="helpStrip"><span>W A S D <small>MOVE</small></span><span>SHIFT <small>SPRINT</small></span><span>E <small>INTERACT</small></span><span>V <small>SHIP VIEW</small></span><span>ESC <small>CLOSE</small></span></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
